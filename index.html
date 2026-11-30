@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Professional Voice</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="panel">
+    <header class="topbar">
+      <div class="brand"><span class="brand-icon">🔥</span><div><strong>PROFESSIONAL VOICE</strong><small>totally normal microphone utility</small></div></div>
+      <div class="window-actions">
+        <button id="minimize" class="window-btn" aria-label="Minimize">—</button>
+        <button id="close" class="window-btn close" aria-label="Close">×</button>
+      </div>
+    </header>
+
+    <section class="level-row">
+      <div><span class="eyebrow">FRY INTENSITY</span><strong id="levelValue">75%</strong></div>
+      <span id="state" class="state">OFFLINE</span>
+    </section>
+    <input id="intensity" type="range" min="0" max="100" value="75" aria-label="Fry intensity">
+    <div class="scale"><span>LIGHTLY TOASTED</span><span>DEEP FRIED</span></div>
+
+    <section class="controls">
+      <button id="power" class="power"><span class="power-dot"></span><span id="powerText">START FRYING</span></button>
+      <div class="device-wrap">
+        <label for="output">OUTPUT</label>
+        <select id="output"><option value="">Choose virtual cable…</option></select>
+      </div>
+    </section>
+    <p id="hint" class="hint">Select your virtual cable output, then start the mic.</p>
+  </main>
+  <script src="renderer.js"></script>
+</body>
+</html>
