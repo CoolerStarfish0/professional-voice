@@ -15,6 +15,7 @@
   "build": {
     "appId": "com.axon.professionalvoice",
     "productName": "Professional Voice",
+    "artifactName": "Professional-Voice-Setup.${ext}",
     "directories": { "output": "dist" },
     "win": { "target": "nsis" },
     "nsis": {
