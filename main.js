@@ -34,7 +34,7 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
-  session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
+  session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => {
     callback(permission === "media" || permission === "audioCapture");
   });
   session.defaultSession.setPermissionCheckHandler((_webContents, permission) => {
@@ -42,13 +42,12 @@ app.whenReady().then(() => {
   });
 
   ipcMain.on("window:minimize", () => win?.minimize());
-  ipcMain.on("window:close", () => win?.hide());
+  ipcMain.on("window:close", () => app.quit());
 
   createWindow();
   app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
 
-app.on("window-all-closed", (event) => {
-  // Keep the small utility available until the user exits it from Task Manager.
-  // On Windows this avoids an accidental close from hiding the overlay.
+app.on("window-all-closed", () => {
+  if (process.platform !== "darwin") app.quit();
 });
