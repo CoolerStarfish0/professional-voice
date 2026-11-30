@@ -91,12 +91,14 @@ async function loadOutputs() {
 
 async function start() {
   if (!navigator.mediaDevices?.getUserMedia) throw new Error("Microphone capture is unavailable.");
-  if (!outputSelect.value) throw new Error("Choose a virtual cable output first. Install VB-CABLE if you do not have one.");
-
   micStream = await navigator.mediaDevices.getUserMedia({
     audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
     video: false
   });
+
+  // Mic permission reveals friendly device names, including the VB-CABLE endpoint.
+  await loadOutputs();
+  if (!outputSelect.value) throw new Error("Choose CABLE Input (VB-Audio Virtual Cable) in Output, then press Start again. Install VB-CABLE if it is missing.");
 
   audioContext = new AudioContext();
   await audioContext.resume();
