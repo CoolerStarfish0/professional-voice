@@ -7,13 +7,13 @@ function createWindow() {
   const area = screen.getPrimaryDisplay().workArea;
   win = new BrowserWindow({
     width: 330,
-    height: 205,
+    height: 250,
     x: area.x + area.width - 350,
-    y: area.y + area.height - 225,
+    y: area.y + area.height - 270,
     minWidth: 310,
-    minHeight: 190,
+    minHeight: 235,
     maxWidth: 380,
-    maxHeight: 230,
+    maxHeight: 275,
     frame: false,
     transparent: true,
     resizable: true,
