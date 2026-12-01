@@ -28,3 +28,10 @@ input[type=range] { width: 100%; margin: 11px 0 5px; accent-color: #ff7138; curs
 .device-wrap label { display: block; margin-bottom: 4px; }
 select { width: 100%; height: 29px; padding: 0 5px; border: 1px solid #403536; border-radius: 7px; color: #ded5d1; background: #171719; font-size: 9px; }
 .hint { margin: 9px 0 0; overflow: hidden; color: #9c918d; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+
+.preset-row { display: flex; gap: 7px; margin-top: 13px; }
+.preset { flex: 1; min-width: 0; height: 30px; padding: 0 6px; border: 1px solid #51403a; border-radius: 7px; color: #b9aaa3; background: #ffffff08; font-size: 8px; font-weight: 800; letter-spacing: .25px; }
+.preset.selected { color: #fff2e9; border-color: #df713c; background: linear-gradient(110deg, #74301f, #a94b27); box-shadow: 0 0 12px #e65a3020; }
+.preset.sixth.selected { color: #fff; border-color: #9b3c55; background: linear-gradient(110deg, #381b32, #75243d); box-shadow: 0 0 14px #a51f4a35; }
+.preset:focus-visible { outline: 2px solid #ff9a65; outline-offset: 2px; }
+.level-row { margin-top: 12px; }
