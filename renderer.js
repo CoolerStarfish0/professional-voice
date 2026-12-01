@@ -18,7 +18,14 @@ let lowpass;
 let noiseSource;
 let noiseGain;
 let bitcrusher;
+let highpass;
+let bassShelf;
 let running = false;
+let activePreset = "deep";
+const presets = {
+  deep: { crunch: 0.82, bass: 0.62, crush: 0.72, compression: 0.78, noise: 0.45 },
+  sixth: { crunch: 1, bass: 0.92, crush: 1, compression: 1, noise: 1 }
+};
 
 function makeDistortionCurve(amount) {
   const samples = 44100;
@@ -36,16 +43,20 @@ function updateEffects() {
   levelValue.textContent = slider.value + "%";
   if (!audioContext) return;
 
-  shaper.curve = makeDistortionCurve(amount);
-  shaper.oversample = amount > 0.65 ? "4x" : "2x";
-  compressor.threshold.value = -8 - amount * 27;
-  compressor.ratio.value = 3 + amount * 17;
+  const profile = presets[activePreset];
+  const drive = Math.min(1, amount * profile.crunch);
+  const crush = Math.min(1, amount * profile.crush);
+  shaper.curve = makeDistortionCurve(drive);
+  shaper.oversample = drive > 0.55 ? "4x" : "2x";
+  compressor.threshold.value = -8 - amount * profile.compression * 30;
+  compressor.ratio.value = 3 + amount * profile.compression * 17;
   compressor.attack.value = 0.002;
-  compressor.release.value = 0.08 + amount * 0.12;
-  lowpass.frequency.setTargetAtTime(18000 - amount * 14500, audioContext.currentTime, 0.04);
-  noiseGain.gain.setTargetAtTime(amount * 0.035, audioContext.currentTime, 0.04);
-  bitcrusher.parameters.get("bits").setValueAtTime(16 - amount * 11, audioContext.currentTime);
-  bitcrusher.parameters.get("normfreq").setValueAtTime(1 - amount * 0.82, audioContext.currentTime);
+  compressor.release.value = 0.07 + amount * 0.13;
+  lowpass.frequency.setTargetAtTime(18000 - crush * (activePreset === "sixth" ? 15800 : 12500), audioContext.currentTime, 0.04);
+  noiseGain.gain.setTargetAtTime(amount * profile.noise * (activePreset === "sixth" ? 0.075 : 0.025), audioContext.currentTime, 0.04);
+  bitcrusher.parameters.get("bits").setValueAtTime(16 - crush * (activePreset === "sixth" ? 13.5 : 9.5), audioContext.currentTime);
+  bitcrusher.parameters.get("normfreq").setValueAtTime(1 - crush * (activePreset === "sixth" ? 0.94 : 0.76), audioContext.currentTime);
+  bassShelf.gain.setTargetAtTime(amount * profile.bass * (activePreset === "sixth" ? 15 : 9), audioContext.currentTime, 0.04);
 }
 
 function createBitcrusher(context) {
@@ -107,6 +118,12 @@ async function start() {
   compressor = audioContext.createDynamicsCompressor();
   lowpass = audioContext.createBiquadFilter();
   lowpass.type = "lowpass";
+  highpass = audioContext.createBiquadFilter();
+  highpass.type = "highpass";
+  highpass.frequency.value = 65;
+  bassShelf = audioContext.createBiquadFilter();
+  bassShelf.type = "lowshelf";
+  bassShelf.frequency.value = 145;
   bitcrusher = createBitcrusher(audioContext);
   mediaDestination = audioContext.createMediaStreamDestination();
 
@@ -121,7 +138,9 @@ async function start() {
   noiseGain.connect(shaper);
   noiseSource.start();
 
-  micSource.connect(shaper);
+  micSource.connect(highpass);
+  highpass.connect(bassShelf);
+  bassShelf.connect(shaper);
   shaper.connect(bitcrusher);
   bitcrusher.connect(compressor);
   compressor.connect(lowpass);
@@ -156,13 +175,28 @@ function stop() {
   if (noiseSource) { try { noiseSource.stop(); } catch {} }
   if (audioContext) { audioContext.close().catch(() => {}); }
   if (micStream) micStream.getTracks().forEach((track) => track.stop());
-  micStream = audioContext = mediaDestination = micSource = shaper = compressor = lowpass = noiseSource = noiseGain = bitcrusher = null;
+  micStream = audioContext = mediaDestination = micSource = shaper = compressor = lowpass = noiseSource = noiseGain = bitcrusher = highpass = bassShelf = null;
   powerButton.classList.remove("active");
   powerText.textContent = "START FRYING";
   stateLabel.textContent = "OFFLINE";
   stateLabel.classList.remove("live");
 }
 
+function choosePreset(name) {
+  activePreset = name;
+  document.querySelectorAll(".preset").forEach((button) => {
+    const selected = button.dataset.preset === name;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+  const label = name === "sixth" ? "SIXTH SENSE MODE: speech may be almost impossible to understand." : "MAXIMUM DEEP-FRIED: heavy meme-mic distortion with more clarity.";
+  hint.textContent = label;
+  updateEffects();
+}
+
+document.querySelectorAll(".preset").forEach((button) => {
+  button.addEventListener("click", () => choosePreset(button.dataset.preset));
+});
 slider.addEventListener("input", updateEffects);
 powerButton.addEventListener("click", async () => {
   powerButton.disabled = true;
